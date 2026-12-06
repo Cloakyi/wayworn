@@ -88,13 +88,17 @@ public class WaywornClientGameTest implements FabricClientGameTest {
             context.setScreen(() -> new dev.cloakiy.wayworn.WaywornScreen(null));
             context.waitTick();
             context.takeScreenshot("wayworn-settings");
+            context.setScreen(() -> new dev.cloakiy.wayworn.WaywornKeyBindsScreen(null,
+                    net.minecraft.client.Minecraft.getInstance().options));
+            context.waitTick();
+            context.takeScreenshot("wayworn-keybinds");
             context.setScreen(() -> null);
         }
     }
 
     /** getConnection() since Fabric API for 26.2, getClientLevel() before. */
     private static void waitForChunksRender(TestSingleplayerContext world) {
-        for (String getter : new String[] {"getConnection", "getClientLevel"}) {
+        for (String getter : new String[] {"getConnection", "getClientLevel", "getClientWorld"}) {
             try {
                 java.lang.reflect.Method get = TestSingleplayerContext.class.getMethod(getter);
                 get.getReturnType().getMethod("waitForChunksRender").invoke(get.invoke(world));

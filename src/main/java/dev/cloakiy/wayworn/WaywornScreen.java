@@ -59,9 +59,15 @@ public class WaywornScreen extends Screen {
                 .width(COLUMN)
                 .tooltip(Tooltip.create(Component.translatable("wayworn.settings.forget.tooltip")))
                 .build());
-        rows.addChild(new StringWidget(FULL, 9,
-                Component.translatable("wayworn.settings.keys").withStyle(ChatFormatting.GRAY), font), 2,
-                grid.newCellSettings().paddingTop(6));
+        rows.addChild(heading("wayworn.settings.section.keys"), 2, grid.newCellSettings().paddingTop(6));
+        rows.addChild(new StringWidget(FULL, 9, Component.translatable("wayworn.settings.keys",
+                        Wayworn.toggleGlow.getTranslatedKeyMessage(), Wayworn.toggleVisible.getTranslatedKeyMessage(),
+                        Wayworn.nextProfile.getTranslatedKeyMessage()).withStyle(ChatFormatting.GRAY), font), 2);
+        rows.addChild(Button.builder(Component.translatable("wayworn.settings.keybinds"),
+                        button -> Screens.open(minecraft, new WaywornKeyBindsScreen(this, minecraft.options)))
+                .width(FULL)
+                .tooltip(Tooltip.create(Component.translatable("wayworn.settings.keybinds.tooltip")))
+                .build(), 2);
 
         layout.addToContents(grid);
         layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, button -> onClose()).width(200).build());

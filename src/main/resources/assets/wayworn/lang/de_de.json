@@ -30,5 +30,11 @@
   "wayworn.settings.forget.tooltip": "Löscht alle Fußspuren in dieser Welt und Dimension.",
   "wayworn.settings.forget.title": "Alle Fußspuren hier vergessen?",
   "wayworn.settings.forget.question": "Alle Fußspuren in dieser Welt und Dimension werden gelöscht. Das lässt sich nicht rückgängig machen.",
-  "wayworn.settings.keys": "Tasten: G Leuchten, H zeigen/ausblenden, J Farbe"
+  "wayworn.settings.keys": "%s Leuchten, %s zeigen/ausblenden, %s nächste Farbe",
+  "key.wayworn.profile.1": "Farbprofil 1",
+  "key.wayworn.profile.2": "Farbprofil 2",
+  "key.wayworn.profile.3": "Farbprofil 3",
+  "wayworn.settings.section.keys": "Tasten",
+  "wayworn.settings.keybinds": "Tasten ändern...",
+  "wayworn.settings.keybinds.tooltip": "Eigene Tasten für jede Wayworn-Aktion festlegen, auch eine Taste pro Farbprofil."
 }

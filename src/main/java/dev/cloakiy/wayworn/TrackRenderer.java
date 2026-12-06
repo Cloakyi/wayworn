@@ -4,15 +4,15 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import dev.cloakiy.wayworn.compat.Platform;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -37,20 +37,18 @@ public final class TrackRenderer {
 
     private TrackRenderer() {}
 
-    public static void collect(LevelRenderContext context) {
+    public static void draw(Vec3 camera, PoseStack poseStack, SubmitNodeCollector collector) {
         TrackStore store = Wayworn.store();
         Minecraft client = Minecraft.getInstance();
         ClientLevel level = client.level;
         if (store == null || level == null || !Settings.visible || store.size() == 0) return;
 
-        Vec3 camera = context.levelState().cameraRenderState.pos;
         boolean glowing = Settings.glowing;
         int color = Settings.currentProfile().color();
         RenderType type = glowing ? RenderTypes.eyes(TEXTURE) : RenderTypes.entityTranslucent(TEXTURE);
         int radius = Settings.radius;
 
-        PoseStack poseStack = context.poseStack();
-        context.submitNodeCollector().submitCustomGeometry(poseStack, type, (pose, consumer) -> {
+        collector.submitCustomGeometry(poseStack, type, (pose, consumer) -> {
             Matrix4f matrix = pose.pose();
             Vector3f normal = pose.transformNormal(0, 1, 0, new Vector3f());
             Vector3f corner = new Vector3f();
@@ -75,7 +73,7 @@ public final class TrackRenderer {
                         // The block was broken or replaced since: nothing to stand on, nothing to draw.
                         if (level.getBlockState(above.set(bx, by, bz)).isAir()) continue;
                         TrackStore.Track track = entry.getValue();
-                        int light = glowing ? LightCoordsUtil.FULL_BRIGHT : lightAbove(level, above.set(bx, by + 1, bz));
+                        int light = glowing ? Platform.FULL_BRIGHT : lightAbove(level, above.set(bx, by + 1, bz));
                         quad(consumer, matrix, normal, corner, track,
                                 (float) (bx - camera.x), (float) (by - camera.y), (float) (bz - camera.z),
                                 argb(color, track.visits, glowing), light);
@@ -86,7 +84,7 @@ public final class TrackRenderer {
     }
 
     private static int lightAbove(ClientLevel level, BlockPos pos) {
-        return LightCoordsUtil.pack(level.getBrightness(LightLayer.BLOCK, pos), level.getBrightness(LightLayer.SKY, pos));
+        return Platform.packLight(level.getBrightness(LightLayer.BLOCK, pos), level.getBrightness(LightLayer.SKY, pos));
     }
 
     /**

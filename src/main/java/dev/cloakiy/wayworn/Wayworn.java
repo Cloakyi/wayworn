@@ -1,15 +1,14 @@
 package dev.cloakiy.wayworn;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.cloakiy.wayworn.compat.Platform;
 import dev.cloakiy.wayworn.compat.Screens;
 import java.nio.file.Path;
 import java.util.Locale;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -29,11 +28,18 @@ public class Wayworn implements ClientModInitializer {
     private static @Nullable String storeKey;
     private static int ticksSinceSave;
 
-    private static KeyMapping toggleVisible;
-    private static KeyMapping toggleGlow;
-    private static KeyMapping nextProfile;
+    static KeyMapping toggleVisible;
+    static KeyMapping toggleGlow;
+    static KeyMapping nextProfile;
     private static KeyMapping toggleRecording;
     private static KeyMapping openSettings;
+    /** One key per colour profile, to jump straight to it. Unbound until the player picks keys. */
+    private static final KeyMapping[] profileKeys = new KeyMapping[Settings.profiles.length];
+
+    /** The Wayworn key category, used to find it in the key binds list. */
+    public static KeyMapping.Category category() {
+        return toggleGlow.getCategory();
+    }
 
     public static @Nullable TrackStore store() {
         return store;
@@ -46,18 +52,20 @@ public class Wayworn implements ClientModInitializer {
         // G, H and J are free in vanilla and sit next to each other. All keys can be changed
         // under Options > Controls > Key Binds > Wayworn.
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, MOD_ID));
-        toggleGlow = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wayworn.glow", InputConstants.KEY_G, category));
-        toggleVisible = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wayworn.visible", InputConstants.KEY_H, category));
-        nextProfile = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.wayworn.profile", InputConstants.KEY_J, category));
-        toggleRecording = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.wayworn.recording", InputConstants.UNKNOWN.getValue(), category));
-        openSettings = KeyMappingHelper.registerKeyMapping(
-                new KeyMapping("key.wayworn.settings", InputConstants.UNKNOWN.getValue(), category));
+        int unbound = InputConstants.UNKNOWN.getValue();
+        toggleGlow = Platform.registerKey(new KeyMapping("key.wayworn.glow", InputConstants.KEY_G, category));
+        toggleVisible = Platform.registerKey(new KeyMapping("key.wayworn.visible", InputConstants.KEY_H, category));
+        nextProfile = Platform.registerKey(new KeyMapping("key.wayworn.profile", InputConstants.KEY_J, category));
+        for (int i = 0; i < profileKeys.length; i++) {
+            profileKeys[i] = Platform.registerKey(new KeyMapping("key.wayworn.profile." + (i + 1), unbound, category));
+        }
+        toggleRecording = Platform.registerKey(new KeyMapping("key.wayworn.recording", unbound, category));
+        openSettings = Platform.registerKey(new KeyMapping("key.wayworn.settings", unbound, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(Wayworn::tick);
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> closeStore());
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> closeStore());
-        LevelRenderEvents.COLLECT_SUBMITS.register(TrackRenderer::collect);
+        Platform.registerRenderer();
     }
 
     private static void tick(Minecraft client) {
@@ -97,6 +105,13 @@ public class Wayworn implements ClientModInitializer {
             Settings.save();
             notify(client, Component.translatable("message.wayworn.profile", Settings.currentProfile().name()));
         }
+        for (int i = 0; i < profileKeys.length; i++) {
+            while (profileKeys[i].consumeClick()) {
+                Settings.profile = i;
+                Settings.save();
+                notify(client, Component.translatable("message.wayworn.profile", Settings.currentProfile().name()));
+            }
+        }
         while (toggleRecording.consumeClick()) {
             Settings.recording = !Settings.recording;
             Settings.save();
@@ -108,7 +123,7 @@ public class Wayworn implements ClientModInitializer {
     }
 
     private static void notify(Minecraft client, Component message) {
-        if (client.player != null) client.player.sendOverlayMessage(message.copy().withStyle(ChatFormatting.GOLD));
+        if (client.player != null) Platform.overlay(client.player, message.copy().withStyle(ChatFormatting.GOLD));
     }
 
     /** Saves and forgets the current world's footprints. */

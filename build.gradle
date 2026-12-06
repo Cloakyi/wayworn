@@ -1,5 +1,6 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
 }
 
 // One build per Minecraft target, picked with -Pmc_target=<name>. The settings for each
@@ -7,6 +8,10 @@ plugins {
 def target = new Properties()
 file("versions/${project.mc_target}/gradle.properties").withInputStream { target.load(it) }
 target.each { key, value -> if (!project.hasProperty(key)) project.ext.set(key, value) }
+
+// Minecraft before 26.1 ships obfuscated and needs Loom's remapping plugin and Mojang's names.
+def obfuscated = project.hasProperty("obfuscated")
+apply plugin: obfuscated ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 
 version = "${project.mod_version}+${project.mc_target}"
 
@@ -50,9 +55,16 @@ fabricApi {
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+	if (obfuscated) {
+		mappings loom.officialMojangMappings()
+		modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+		modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+		modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+	} else {
+		implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+		implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+		compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+	}
 
 	if (project.hasProperty("with_iris")) {
 		runtimeOnly "maven.modrinth:sodium:${project.sodium_test_version}"
@@ -61,7 +73,7 @@ dependencies {
 }
 
 processResources {
-	def props = [version: project.version, minecraft_range: project.minecraft_range]
+	def props = [version: project.version, minecraft_range: project.minecraft_range, key_api: project.key_api]
 	inputs.properties props
 
 	filesMatching("fabric.mod.json") {
@@ -69,13 +81,14 @@ processResources {
 	}
 }
 
+// 26.x needs Java 25, 1.21.11 runs on Java 21, see java_release in the target's properties.
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
+	it.options.release = project.java_release as int
 }
 
 java {
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
+	sourceCompatibility = JavaVersion.toVersion(project.java_release)
+	targetCompatibility = JavaVersion.toVersion(project.java_release)
 }
 
 jar {

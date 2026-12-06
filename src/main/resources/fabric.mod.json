@@ -15,10 +15,11 @@
     "client": ["dev.cloakiy.wayworn.Wayworn"],
     "modmenu": ["dev.cloakiy.wayworn.ModMenuIntegration"]
   },
+  "mixins": ["wayworn.mixins.json"],
   "depends": {
     "minecraft": "${minecraft_range}",
     "fabricloader": ">=0.20.0",
-    "fabric-key-mapping-api-v1": "*",
+    "${key_api}": "*",
     "fabric-lifecycle-events-v1": "*",
     "fabric-networking-api-v1": "*",
     "fabric-rendering-v1": "*"

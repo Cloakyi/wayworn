@@ -30,5 +30,11 @@
   "wayworn.settings.forget.tooltip": "Deletes all footprints in this world and dimension.",
   "wayworn.settings.forget.title": "Forget all footprints here?",
   "wayworn.settings.forget.question": "Every footprint in this world and dimension will be deleted. This can't be undone.",
-  "wayworn.settings.keys": "Keys: G glow, H show or hide, J colour"
+  "wayworn.settings.keys": "%s glow, %s show or hide, %s next colour",
+  "key.wayworn.profile.1": "Colour profile 1",
+  "key.wayworn.profile.2": "Colour profile 2",
+  "key.wayworn.profile.3": "Colour profile 3",
+  "wayworn.settings.section.keys": "Keys",
+  "wayworn.settings.keybinds": "Change keys...",
+  "wayworn.settings.keybinds.tooltip": "Pick your own keys for every Wayworn action, also one key per colour profile."
 }
