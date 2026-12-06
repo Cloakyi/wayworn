@@ -46,6 +46,6 @@ Java 25 is needed to build. Pick the target with `-Pmc_target`:
 
 ## License
 
-Wayworn is released under the [Wayworn License 1.0](LICENSE). You may use, change and share it, also commercially, as long as you keep the notices, link back to this repository, write to info@cloaki.de before commercial use and stay reachable by email while your copy is public. [FORKING.md](FORKING.md) explains the rules in plain words.
+Wayworn is released under the [Cloaki License 1.0](LICENSE). You may see, use and change the code. If you publish something that contains it, it goes under the same license, with the notices kept and a link back here. Commercial use has extra rules, and a donation link on your profile already counts. [FORKING.md](FORKING.md) explains everything in plain words.
 
 Copyright (c) 2026 [Cloaki](https://cloaki.de). Not an official Minecraft product and not associated with Mojang or Microsoft.

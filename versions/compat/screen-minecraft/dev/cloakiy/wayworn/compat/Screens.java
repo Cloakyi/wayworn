@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: LicenseRef-Wayworn
+// SPDX-License-Identifier: LicenseRef-Cloaki
 // Copyright (c) 2026 Cloaki (https://cloaki.de). See LICENSE and NOTICE.md.
 
 package dev.cloakiy.wayworn.compat;

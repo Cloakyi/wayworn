@@ -1,64 +1,99 @@
-Wayworn License
-Version 1.0, 6 December 2026
+# Cloaki License
+
+Version 1.0, 7 December 2026
 
 Copyright (c) 2026 Cloaki (https://cloaki.de)
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+## 1. Definitions
 
-1. Notices. The above copyright notice, this permission notice and the
-   NOTICE.md file shall be included in all copies or substantial portions of
-   the Software. The copyright and license notices inside the files of the
-   Software shall not be removed or altered. This covers the headers of
-   source and build files and the authors, contact and license fields in
-   fabric.mod.json. You may add your own notices for your own changes.
+- **Licensor**: the person who runs https://cloaki.de, as named in its legal notice (imprint), publishing as "Cloaki".
+- **Software**: the source code, documentation and assets that the Licensor releases under this license.
+- **Your Work**: anything that contains the Software or parts of it, changed or unchanged, as source code or in compiled form.
+- **Publish**: to make Your Work available to anyone other than yourself, in any form and in any way. Letting others use Your Work over a network, for example on a game server, also counts as Publishing. For a company or other organisation, giving Your Work to its own employees for its own purposes is not Publishing.
+- **Private Use**: use by a natural person for their own non-business purposes without Publishing.
+- **Commercial Use**: any use of the Software or Your Work by a person or organisation to which at least one of the following applies, whether or not it is linked to the Software and whether or not any money was actually received. This is broader than the legal meaning of commercial:
+  a) selling the Software or Your Work or access to it, paid downloads, subscriptions, early access and paywalls;
+  b) donation or support links and buttons, such as Patreon, Ko-fi, PayPal, GitHub Sponsors or Buy Me a Coffee, on the project page, in the repository, on the account or profile that publishes Your Work, or on a website, channel or social media profile of the same person or organisation, or of any person or organisation on whose behalf or for whose benefit Your Work is published;
+  c) creator reward or monetisation programmes of a platform that are switched on for the account that publishes Your Work, such as those of Modrinth or CurseForge;
+  d) advertising, sponsorships and affiliate links placed by You or for your benefit on any page where Your Work is offered; advertising that a platform shows on its own account, without any share for You, does not count;
+  e) paid modpacks, and game servers that run Your Work and take money, for example for ranks, items or access;
+  f) use within a business.
+  Showing or playing with the unchanged Software in videos or streams is not Commercial Use. Private Use is never Commercial Use, except for use within a business under f).
+- **Trusted Platform**: GitHub, GitLab, Codeberg, Modrinth and CurseForge, and any other platform the Licensor names as trusted on https://cloaki.de. These are platforms that require an email address for every account and act against ban evasion.
 
-2. Link to the original. Anyone who publishes or distributes the Software or
-   a work that contains substantial portions of it, as source code or in
-   compiled form, shall show a clearly visible link to the original
-   repository, https://github.com/Cloakyi/wayworn, everywhere it is offered,
-   such as the README, the project page, the mod page and the download page.
+## 2. Permission
 
-3. Commercial use. Before the Software or a work that contains substantial
-   portions of it is used commercially for the first time, the person or
-   organisation using it shall send an email to info@cloaki.de stating:
-   a) how and where the Software is used commercially;
-   b) every platform on which the Software or that work has been uploaded or
-      published, whether or not it is used commercially on that platform;
-   c) an email address at which the person or organisation can be reached.
-   "Commercial use" means any use that directly or indirectly earns money or
-   another commercial advantage. This includes selling the Software or access
-   to it, paid downloads, subscriptions, early access, paywalls, advertising,
-   creator reward or monetisation programmes, paid modpacks and use within a
-   business. Use that earns nothing is not commercial use.
+The source code of the Software is free for everyone to see. Subject to the conditions of this license, everyone may, free of charge, use, copy, change, combine, publish, distribute and sell the Software and Your Work, for any purpose.
 
-4. Reachable by email. Anyone who publishes a copy of the Software or a work
-   that contains substantial portions of it, as source code or in compiled
-   form, shall be reachable by email for as long as that copy or work is
-   publicly available:
-   a) On a trusted platform, the account that publishes it shall have a
-      working email address stored with the platform. A "trusted platform"
-      is one that requires an email address for every account and actively
-      works against ban evasion, such as GitHub, GitLab, Codeberg, Modrinth
-      and CurseForge.
-   b) Anywhere else, including an own website, a working email address shall
-      be stated in the README or on the download page, next to the copy.
-   c) The email address shall stay reachable for as long as the copy or work
-      is publicly available. It shall not reject, block or filter emails from
-      other domains, in particular from cloaki.de.
-   d) Emails about the Software sent from an address at cloaki.de shall be
-      answered within three months of receipt.
+Forking on GitHub under GitHub's terms of service is allowed. Any other use, change or distribution of a fork needs this license.
 
-The permission granted above applies only as long as these conditions are met.
+## 3. Ownership
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Whoever writes code owns the copyright to it. The Licensor keeps the copyright to the Software. You keep the copyright to the code you write yourself. This license does not transfer any copyright. It sets the conditions for using the Software and decides under which license Your Work may be published.
+
+## 4. Notices
+
+1. Keep every copyright and license notice of the Software unchanged, in the files and in the metadata, and include this license and the NOTICE file of the Software with Your Work. You may add your own notices for your own changes.
+2. Wherever You Publish Your Work, show a clearly visible link to the original project named in the NOTICE file.
+3. You may not use the name or logo of the Licensor to advertise Your Work or to suggest that the Licensor made, checked or supports it, except to state truthfully that Your Work is based on the Software.
+
+## 5. Same license
+
+1. If You Publish Your Work, all of Your Work shall be released under this license, and its complete source code shall be available to everyone free of charge.
+2. Exceptions:
+   a) Private Use: nothing has to be released.
+   b) Commercial Use: code that You wrote yourself in separate files, which contain no part of the Software, may be released under another license or not at all. The parts that come from the Software, including every change You made to them, stay under this license. If You Publish Your Work, You shall make their complete source code available to everyone free of charge, where Your Work is offered or through a clearly visible link there, for as long as Your Work is published.
+3. If another license in Your Work also requires its own license for all of Your Work, section 9.2 takes precedence over sections 5.1 and 5.2 b).
+
+## 6. Publishing without Commercial Use
+
+1. If You Publish Your Work only on Trusted Platforms, no further contact details are required.
+2. If You Publish it anywhere else, including your own website, You shall state at least one contact channel from section 8.1 where Your Work is offered, for example in a legal notice (imprint) or in the README.
+
+## 7. Commercial Use
+
+1. Before the first Commercial Use, send an email to info@cloaki.de that states:
+   a) what You use the Software for;
+   b) every place where You published or shared the Software or Your Work, whether or not You earn anything there;
+   c) where and how You use it commercially;
+   d) whether all of Your Work is available to everyone free of charge, or only the parts that come from the Software;
+   e) your two contact channels under section 8;
+   f) all other third-party code in Your Work and its licenses (section 9);
+   g) optionally, the license You plan to use for the parts You wrote yourself.
+   Report any change to a) to f) to info@cloaki.de within 30 days.
+2. Show two contact channels under section 8 where Your Work is offered. If Your Work is not offered publicly, giving them in the email under 7.1 e) is enough.
+3. Comply with all laws that apply to You and your Commercial Use, including the duty to provide a legal notice (imprint) where one is required, such as in Germany, and data protection law. As long as You do not, You may not use the Software commercially.
+
+## 8. Contact channels
+
+Sections 8.2, 8.3 and 8.5 to 8.8 apply to the contact channels required for Commercial Use under section 7. Sections 8.1 and 8.4 apply to every contact channel required by this license.
+
+1. Allowed types are: email; phone; fax; postal address; a contact form or direct chat on a website.
+2. Where two contact channels are required, they shall be of two different types. Two email addresses count as one.
+3. At least one of the two shall receive messages while You are not present, such as email, fax, postal address or a contact form. A channel that needs You to be present, such as phone or live chat, counts as such only if it is answered 24 hours a day, 7 days a week.
+4. Social media accounts and messenger services are not contact channels. This includes, for example, TikTok, Snapchat, Instagram, X, WhatsApp, Telegram and Discord.
+5. If a contact channel is a website, the page or pages on which the contact form is filled in and sent shall meet the rules of the EU General Data Protection Regulation on storing personal data, even where it does not apply otherwise, and shall not keep IP addresses longer than one month. Other pages of the website are not covered by this rule.
+6. Make sure that messages from the Licensor reach You: emails from addresses at cloaki.de and calls from the Licensor shall not be blocked, rejected or filtered by rules You control.
+7. Answer every message from the Licensor about the Software within three months of receipt.
+8. Keep your contact channels working for as long as Your Work is publicly available or used commercially.
+
+## 9. Other code and licenses
+
+1. If Your Work also contains code under other licenses, You shall comply with those licenses as well. If You do not, You may not use the Software.
+2. If another license in Your Work also requires that all of Your Work be released under that license, You shall email info@cloaki.de before You Publish, whether or not You use it commercially. The Licensor decides case by case, within 30 days and with fair discretion, which license Your Work shall use. You may not Publish Your Work until the Licensor has decided. If the Licensor has not decided within 30 days of receiving your email, You may send a reminder to the same address; if there is still no decision 14 days after the reminder is received, You may Publish Your Work under that other license. Versions published before a decision stay under that other license. Versions published after a decision shall use the license the Licensor decided. The notices of the Software stay as required by section 4.
+
+## 10. End of permission
+
+The permission under this license applies only as long as all of its conditions are met. If You break a condition, the permission ends automatically. It comes back if You fix the breach before the Licensor tells You about it or within 30 days after, unless You broke the same condition before. Under sections 7.3 and 9.1 the permission is only paused until You comply.
+
+## 11. No warranty, liability
+
+1. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+2. The Licensor is liable only where the law does not allow liability to be excluded, in particular for intent, gross negligence, injury to life, body or health and under the Product Liability Act (Produkthaftungsgesetz).
+3. You alone are responsible for Your Work and for how You use the Software. You shall hold the Licensor harmless from all claims of third parties that arise from Your Work or from your use of the Software, insofar as You are responsible for them, including reasonable legal costs.
+
+## 12. Final provisions
+
+1. German law applies, excluding the UN Convention on Contracts for the International Sale of Goods. Where You are a merchant, the place of jurisdiction is the Licensor's place of residence.
+2. If any provision of this license is invalid, the rest stays in force, and the invalid provision shall be read as close to its purpose as the law allows.
+3. The Licensor may publish new versions of this license. You may follow the version under which You received the Software or any later version.

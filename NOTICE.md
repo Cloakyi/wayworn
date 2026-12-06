@@ -3,7 +3,7 @@
 **Wayworn**
 Copyright (c) 2026 Cloaki, <https://cloaki.de>
 
-Wayworn is released under the [Wayworn License 1.0](LICENSE).
+Wayworn is released under the [Cloaki License 1.0](LICENSE), also on [cloaki.de/lizenz](https://cloaki.de/lizenz/).
 
 ## Who holds the copyright
 
