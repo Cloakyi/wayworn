@@ -1,0 +1,96 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+// One build per Minecraft target, picked with -Pmc_target=<name>. The settings for each
+// target are in versions/<name>/gradle.properties.
+def target = new Properties()
+file("versions/${project.mc_target}/gradle.properties").withInputStream { target.load(it) }
+target.each { key, value -> if (!project.hasProperty(key)) project.ext.set(key, value) }
+
+version = "${project.mod_version}+${project.mc_target}"
+
+base {
+	archivesName = project.archives_name
+}
+
+if (project.hasProperty("compat_parts")) {
+	project.compat_parts.split(",").each { sourceSets.main.java.srcDir("versions/compat/${it.trim()}") }
+}
+
+loom {
+	mods {
+		"wayworn" {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+repositories {
+	// Iris and Sodium for the optional shader test, see -Pwith_iris
+	exclusiveContent {
+		forRepository { maven { name = "Modrinth"; url = "https://api.modrinth.com/maven" } }
+		filter { includeGroup "maven.modrinth" }
+	}
+	maven {
+		name = "Terraformers"
+		url = "https://maven.terraformersmc.com/releases/"
+	}
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "wayworn-test"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
+
+	if (project.hasProperty("with_iris")) {
+		runtimeOnly "maven.modrinth:sodium:${project.sodium_test_version}"
+		runtimeOnly "maven.modrinth:iris:${project.iris_test_version}"
+	}
+}
+
+processResources {
+	def props = [version: project.version, minecraft_range: project.minecraft_range]
+	inputs.properties props
+
+	filesMatching("fabric.mod.json") {
+		expand props
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	from("LICENSE")
+}
+
+// Shader test: ./gradlew runClientGameTest -Pwith_iris -Pshader_pack=<path to a shader pack zip> --no-configuration-cache
+if (project.hasProperty("with_iris") && project.hasProperty("shader_pack")) {
+	tasks.named("runClientGameTest") {
+		def pack = file(project.shader_pack)
+		def runDir = file("build/run/clientGameTest")
+		doFirst {
+			copy { from pack; into new File(runDir, "shaderpacks") }
+			new File(runDir, "config").mkdirs()
+			new File(runDir, "config/iris.properties").text = "enableShaders=true\nshaderPack=${pack.name}\ndisableUpdateMessage=true\n"
+		}
+	}
+}

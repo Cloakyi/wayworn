@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "wayworn",
+  "version": "${version}",
+  "name": "Wayworn",
+  "description": "Remembers where you walk. Footprints build up on the ground where you have been, darker the more often you passed by, so you always see which ways you know and which you never took. Make them glow with a key, also with shaders.",
+  "authors": [{ "name": "Cloaki", "contact": { "homepage": "https://cloaki.de" } }],
+  "contact": {
+    "homepage": "https://cloaki.de"
+  },
+  "license": "LicenseRef-All-Rights-Reserved",
+  "icon": "assets/wayworn/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.cloakiy.wayworn.Wayworn"],
+    "modmenu": ["dev.cloakiy.wayworn.ModMenuIntegration"]
+  },
+  "depends": {
+    "minecraft": "${minecraft_range}",
+    "fabricloader": ">=0.20.0",
+    "fabric-key-mapping-api-v1": "*",
+    "fabric-lifecycle-events-v1": "*",
+    "fabric-networking-api-v1": "*",
+    "fabric-rendering-v1": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

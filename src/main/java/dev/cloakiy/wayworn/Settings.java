@@ -1,0 +1,105 @@
+package dev.cloakiy.wayworn;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+import net.fabricmc.loader.api.FabricLoader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** Everything the player can change, stored in config/wayworn.properties. */
+public final class Settings {
+    private static final Logger LOGGER = LoggerFactory.getLogger(Wayworn.MOD_ID);
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve(Wayworn.MOD_ID + ".properties");
+
+    /** A colour set the player switches between with a key. */
+    public record Profile(String name, int color) {}
+
+    /**
+     * Default profiles. Earth brown blends in like real tracks, the two bright ones stand out
+     * in dark caves and look best when glowing.
+     */
+    public static final Profile[] DEFAULT_PROFILES = {
+            new Profile("Earth", 0x3A2614),
+            new Profile("Ice", 0x48B4FF),
+            new Profile("Ember", 0xFF8A2A),
+    };
+
+    // Read by the render thread, written by the main thread.
+    public static volatile boolean visible = true;
+    public static volatile boolean glowing = false;
+    public static volatile boolean recording = true;
+    public static volatile int profile = 0;
+    public static volatile int radius = 64;
+    public static final Profile[] profiles = DEFAULT_PROFILES.clone();
+
+    private Settings() {}
+
+    public static Profile currentProfile() {
+        return profiles[Math.floorMod(profile, profiles.length)];
+    }
+
+    public static void load() {
+        if (!Files.exists(FILE)) return;
+        Properties props = new Properties();
+        try (Reader reader = Files.newBufferedReader(FILE)) {
+            props.load(reader);
+        } catch (IOException e) {
+            LOGGER.warn("Could not read {}", FILE, e);
+            return;
+        }
+        visible = bool(props, "visible", visible);
+        glowing = bool(props, "glowing", glowing);
+        recording = bool(props, "recording", recording);
+        profile = integer(props, "profile", profile, 0, profiles.length - 1);
+        radius = integer(props, "radius", radius, 16, 256);
+        for (int i = 0; i < profiles.length; i++) {
+            String name = props.getProperty("profile" + (i + 1) + ".name", profiles[i].name());
+            int color = profiles[i].color();
+            String hex = props.getProperty("profile" + (i + 1) + ".color");
+            if (hex != null) {
+                try {
+                    color = Integer.parseInt(hex.replace("#", "").trim(), 16) & 0xFFFFFF;
+                } catch (NumberFormatException e) {
+                    LOGGER.warn("Ignoring colour '{}' for profile {}", hex, i + 1);
+                }
+            }
+            profiles[i] = new Profile(name, color);
+        }
+    }
+
+    public static void save() {
+        Properties props = new Properties();
+        props.setProperty("visible", Boolean.toString(visible));
+        props.setProperty("glowing", Boolean.toString(glowing));
+        props.setProperty("recording", Boolean.toString(recording));
+        props.setProperty("profile", Integer.toString(profile));
+        props.setProperty("radius", Integer.toString(radius));
+        for (int i = 0; i < profiles.length; i++) {
+            props.setProperty("profile" + (i + 1) + ".name", profiles[i].name());
+            props.setProperty("profile" + (i + 1) + ".color", String.format("#%06X", profiles[i].color()));
+        }
+        try (Writer writer = Files.newBufferedWriter(FILE)) {
+            props.store(writer, "Wayworn. Colours are hex, radius is in blocks (16 to 256).");
+        } catch (IOException e) {
+            LOGGER.warn("Could not write {}", FILE, e);
+        }
+    }
+
+    private static boolean bool(Properties props, String key, boolean fallback) {
+        String value = props.getProperty(key);
+        return value == null ? fallback : Boolean.parseBoolean(value.trim());
+    }
+
+    private static int integer(Properties props, String key, int fallback, int min, int max) {
+        try {
+            String value = props.getProperty(key);
+            return value == null ? fallback : Math.clamp(Integer.parseInt(value.trim()), min, max);
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+}

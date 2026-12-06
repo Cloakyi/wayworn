@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "wayworn-test",
+  "version": "1.0.0",
+  "name": "Wayworn Test",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": ["dev.cloakiy.wayworn.test.WaywornClientGameTest"]
+  },
+  "depends": { "wayworn": "*" }
+}
