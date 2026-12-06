@@ -27,6 +27,10 @@ Two exceptions:
 - **Private use**, not published: nothing to release.
 - **Commercial use** (see below): your own code in separate files may stay closed or use another license. The code that comes from Wayworn, including your changes to it, stays under the Cloaki License, and its source must be public where you offer your version.
 
+## Modpacks
+
+A modpack that ships the unchanged mod file next to other mods does not have to use the Cloaki License. Keep the file as it is, link the original where you offer the pack, and follow the contact rules below. Paid modpacks, or packs by someone with a donation link, count as commercial use. This does not cover addons that change or patch the mod.
+
 ## Publishing without earning anything
 
 - Only on GitHub, GitLab, Codeberg, Modrinth or CurseForge: nothing more to do.
