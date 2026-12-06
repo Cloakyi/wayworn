@@ -105,6 +105,6 @@ public final class TrackRecorder {
         if (state.isAir()) return -1;
         VoxelShape shape = state.getCollisionShape(level, pos);
         if (shape.isEmpty()) return -1;
-        return shape.max(Direction.Axis.Y);
+        return Math.min(shape.max(Direction.Axis.Y), TrackStore.MAX_TOP);
     }
 }

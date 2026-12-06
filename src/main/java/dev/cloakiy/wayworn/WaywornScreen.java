@@ -19,8 +19,6 @@ import org.jspecify.annotations.Nullable;
 public class WaywornScreen extends Screen {
     private static final int COLUMN = 150;
     private static final int FULL = COLUMN * 2 + 10;
-    /** Radius choices in blocks. 64 is the default, 128 for large cave systems. */
-    private static final List<Integer> RADII = List.of(32, 64, 96, 128, 192, 256);
 
     private final @Nullable Screen parent;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
@@ -46,9 +44,9 @@ public class WaywornScreen extends Screen {
                     Settings.profile = value;
                     Settings.save();
                 }));
-        int radius = RADII.contains(Settings.radius) ? Settings.radius : 64;
+        int radius = Settings.nearestRadius(Settings.radius);
         rows.addChild(CycleButton.<Integer>builder(r -> Component.translatable("wayworn.settings.radius.value", r), radius)
-                .withValues(RADII)
+                .withValues(Settings.RADII)
                 .withTooltip(value -> Tooltip.create(Component.translatable("wayworn.settings.radius.tooltip")))
                 .create(0, 0, COLUMN, 20, Component.translatable("wayworn.settings.radius"), (button, value) -> {
                     Settings.radius = value;

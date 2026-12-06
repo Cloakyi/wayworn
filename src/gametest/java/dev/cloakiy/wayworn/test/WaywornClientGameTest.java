@@ -16,6 +16,8 @@ import net.minecraft.client.CameraType;
 public class WaywornClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        // The test window may lose focus while it runs; it must not open the pause menu then.
+        context.runOnClient(client -> client.options.pauseOnLostFocus = false);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getServer().runCommand("time set noon");
             world.getServer().runCommand("weather clear");
@@ -39,15 +41,20 @@ public class WaywornClientGameTest implements FabricClientGameTest {
             int[] stats = context.computeOnClient(client -> {
                 TrackStore store = Wayworn.store();
                 if (store == null) throw new AssertionError("No footprint store for the test world");
-                int max = 0;
+                int max = 0, min = Integer.MAX_VALUE;
                 for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
                     Long2ObjectOpenHashMap<TrackStore.Track> chunk = store.chunk(x, z);
-                    if (chunk != null) for (TrackStore.Track t : chunk.values()) max = Math.max(max, t.visits);
+                    if (chunk != null) for (TrackStore.Track t : chunk.values()) {
+                        max = Math.max(max, t.visits);
+                        min = Math.min(min, t.visits);
+                    }
                 }
-                return new int[] {store.size(), max};
+                return new int[] {store.size(), max, min};
             });
             if (stats[0] < 10) throw new AssertionError("Too few footprints: " + stats[0]);
-            if (stats[1] < 4) throw new AssertionError("The main path should have been visited several times, max " + stats[1]);
+            // Six passes over the main path, 70 ticks apart: the busiest blocks count every pass.
+            if (stats[1] < 6) throw new AssertionError("The main path should count six visits, max " + stats[1]);
+            if (stats[2] < 1) throw new AssertionError("Every mark needs at least one visit, min " + stats[2]);
 
             // Saving and loading keeps every footprint.
             context.runOnClient(client -> Wayworn.closeStore());

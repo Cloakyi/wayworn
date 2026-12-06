@@ -39,10 +39,6 @@ public class Wayworn implements ClientModInitializer {
         return store;
     }
 
-    public static KeyMapping settingsKey() {
-        return openSettings;
-    }
-
     @Override
     public void onInitializeClient() {
         Settings.load();
@@ -147,10 +143,18 @@ public class Wayworn implements ClientModInitializer {
             world = "world-" + root.getFileName();
         } else {
             ServerData server = client.getCurrentServer();
-            world = "server-" + (server != null ? server.ip : "unknown");
+            String address = server != null ? server.ip
+                    : client.getConnection() != null ? String.valueOf(client.getConnection().getConnection().getRemoteAddress())
+                    : "unknown";
+            world = "server-" + address;
         }
         Identifier dimension = client.level.dimension().identifier();
-        return safe(world) + "/" + safe(dimension.getNamespace() + "-" + dimension.getPath());
+        return unique(world) + "/" + safe(dimension.getNamespace() + "-" + dimension.getPath());
+    }
+
+    /** Readable file name plus a short hash of the raw name, so "My World" and "My_World" stay apart. */
+    private static String unique(String name) {
+        return safe(name) + "-" + String.format("%08x", name.hashCode());
     }
 
     private static String safe(String name) {

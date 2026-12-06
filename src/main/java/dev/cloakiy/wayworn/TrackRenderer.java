@@ -63,6 +63,10 @@ public final class TrackRenderer {
                 for (int z = cz - chunkRadius; z <= cz + chunkRadius; z++) {
                     Long2ObjectOpenHashMap<TrackStore.Track> chunk = store.chunk(x, z);
                     if (chunk == null) continue;
+                    // Skip whole chunks whose nearest edge is already out of range.
+                    double ex = Math.max(Math.max(x * 16 - camera.x, camera.x - (x * 16 + 16)), 0);
+                    double ez = Math.max(Math.max(z * 16 - camera.z, camera.z - (z * 16 + 16)), 0);
+                    if (ex * ex + ez * ez > radiusSq) continue;
                     for (Long2ObjectMap.Entry<TrackStore.Track> entry : chunk.long2ObjectEntrySet()) {
                         long packed = entry.getLongKey();
                         int bx = BlockPos.getX(packed), by = BlockPos.getY(packed), bz = BlockPos.getZ(packed);

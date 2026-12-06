@@ -28,25 +28,30 @@ public final class TrackStore {
      * of walking. Past it, single visits far from the player are dropped first.
      */
     public static final int MAX_TRACKS = 150_000;
+    /** Highest walkable top inside a block: fences and walls are 1.5 blocks tall. */
+    public static final float MAX_TOP = 1.5f;
+    /** Steps between two trims, so a full store does not sort its chunks on every step. */
+    private static final int TRIM_COOLDOWN = 200;
 
     /** One footprint: the last step on a block and how often the player stepped there. */
     public static final class Track {
         public int visits;
         /** Foot position inside the block, 0 to 1. */
         public float x, z;
-        /** Height of the block's top surface inside the block, 0 to 1. */
+        /** Height of the block's top surface above the block's bottom, 0 to {@link #MAX_TOP}. */
         public float top;
         /** Walking direction in degrees, Minecraft's yaw. */
         public float yaw;
         public boolean right;
-        /** Game tick of the last step, not saved. Stops one walk over a block counting twice. */
-        public transient long lastTick = Long.MIN_VALUE;
+        /** Game tick of the last step, not saved. Stops one walk over a block counting twice. Far in the past at first. */
+        public long lastTick = Long.MIN_VALUE / 2;
     }
 
     private final Path file;
     private final Long2ObjectOpenHashMap<Long2ObjectOpenHashMap<Track>> chunks = new Long2ObjectOpenHashMap<>();
     private int size;
     private boolean dirty;
+    private int trimCooldown;
 
     public TrackStore(Path file) {
         this.file = file;
@@ -54,11 +59,6 @@ public final class TrackStore {
 
     public static long chunkKey(int chunkX, int chunkZ) {
         return ((long) chunkX & 0xFFFFFFFFL) | (((long) chunkZ & 0xFFFFFFFFL) << 32);
-    }
-
-    public Track get(BlockPos pos) {
-        Long2ObjectOpenHashMap<Track> chunk = chunks.get(chunkKey(pos.getX() >> 4, pos.getZ() >> 4));
-        return chunk == null ? null : chunk.get(pos.asLong());
     }
 
     public Track getOrCreate(BlockPos pos) {
@@ -88,25 +88,41 @@ public final class TrackStore {
         dirty = true;
     }
 
-    /** Drops single-visit footprints in the chunks farthest from the player until there is room again. */
+    /**
+     * Keeps the store under {@link #MAX_TRACKS}. Starts with the chunks farthest from the player and
+     * drops the least visited marks first: single visits, then two, and so on. If that is not
+     * enough, the farthest chunks go entirely, so the limit always holds.
+     */
     public void trim(int playerChunkX, int playerChunkZ) {
-        if (size <= MAX_TRACKS) return;
+        if (size <= MAX_TRACKS || trimCooldown-- > 0) return;
+        trimCooldown = TRIM_COOLDOWN;
         int target = MAX_TRACKS * 9 / 10;
         long[] keys = chunks.keySet().toLongArray();
-        java.util.Arrays.sort(keys); // stable order before sorting by distance
-        Long[] boxed = new Long[keys.length];
-        for (int i = 0; i < keys.length; i++) boxed[i] = keys[i];
-        java.util.Arrays.sort(boxed, (a, b) -> Long.compare(distance(b, playerChunkX, playerChunkZ), distance(a, playerChunkX, playerChunkZ)));
-        for (Long key : boxed) {
-            Long2ObjectOpenHashMap<Track> chunk = chunks.get(key.longValue());
-            for (Iterator<Long2ObjectMap.Entry<Track>> it = chunk.long2ObjectEntrySet().fastIterator(); it.hasNext(); ) {
-                if (it.next().getValue().visits <= 1) {
-                    it.remove();
-                    size--;
+        long[] distances = new long[keys.length];
+        int[] order = new int[keys.length];
+        for (int i = 0; i < keys.length; i++) {
+            distances[i] = distance(keys[i], playerChunkX, playerChunkZ);
+            order[i] = i;
+        }
+        it.unimi.dsi.fastutil.ints.IntArrays.quickSort(order, (a, b) -> Long.compare(distances[b], distances[a]));
+        for (int maxVisits = 1; maxVisits <= TrackRenderer.FULL_VISITS && size > target; maxVisits++) {
+            for (int index : order) {
+                if (size <= target) break;
+                Long2ObjectOpenHashMap<Track> chunk = chunks.get(keys[index]);
+                if (chunk == null) continue;
+                for (Iterator<Long2ObjectMap.Entry<Track>> it = chunk.long2ObjectEntrySet().fastIterator(); it.hasNext(); ) {
+                    if (it.next().getValue().visits <= maxVisits) {
+                        it.remove();
+                        size--;
+                    }
                 }
+                if (chunk.isEmpty()) chunks.remove(keys[index]);
             }
-            if (chunk.isEmpty()) chunks.remove(key.longValue());
+        }
+        for (int index : order) {
             if (size <= target) break;
+            Long2ObjectOpenHashMap<Track> chunk = chunks.remove(keys[index]);
+            if (chunk != null) size -= chunk.size();
         }
         dirty = true;
     }
@@ -130,14 +146,21 @@ public final class TrackStore {
                 track.visits = in.readUnsignedShort();
                 track.x = in.readUnsignedByte() / 255f;
                 track.z = in.readUnsignedByte() / 255f;
-                track.top = in.readUnsignedByte() / 255f;
+                track.top = in.readUnsignedByte() / 255f * MAX_TOP;
                 int packed = in.readUnsignedByte();
                 track.yaw = (packed & 0x7F) * (360f / 128f);
                 track.right = (packed & 0x80) != 0;
             }
             dirty = false;
         } catch (IOException e) {
-            LOGGER.warn("Could not read footprints from {}, starting fresh", file, e);
+            // Keep the broken file next to it instead of overwriting it with the next save.
+            Path backup = file.resolveSibling(file.getFileName() + "." + System.currentTimeMillis() + ".bad");
+            LOGGER.warn("Could not read footprints from {}, moved it to {} and starting fresh", file, backup, e);
+            try {
+                Files.move(file, backup, StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException moveError) {
+                LOGGER.warn("Could not move {} aside", file, moveError);
+            }
             clear();
             dirty = false;
         }
@@ -159,7 +182,7 @@ public final class TrackStore {
                         out.writeShort(Math.min(track.visits, 0xFFFF));
                         out.writeByte(Math.round(track.x * 255));
                         out.writeByte(Math.round(track.z * 255));
-                        out.writeByte(Math.round(track.top * 255));
+                        out.writeByte(Math.round(Math.clamp(track.top, 0f, MAX_TOP) / MAX_TOP * 255));
                         int yaw = Math.round(Math.floorMod(Math.round(track.yaw), 360) / (360f / 128f)) & 0x7F;
                         out.writeByte(yaw | (track.right ? 0x80 : 0));
                     }

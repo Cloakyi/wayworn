@@ -35,6 +35,8 @@ public final class Settings {
     public static volatile int profile = 0;
     public static volatile int radius = 64;
     public static final Profile[] profiles = DEFAULT_PROFILES.clone();
+    /** Radius choices in blocks. 64 is the default, 128 and more for large cave systems. */
+    public static final java.util.List<Integer> RADII = java.util.List.of(32, 64, 96, 128, 192, 256);
 
     private Settings() {}
 
@@ -55,7 +57,7 @@ public final class Settings {
         glowing = bool(props, "glowing", glowing);
         recording = bool(props, "recording", recording);
         profile = integer(props, "profile", profile, 0, profiles.length - 1);
-        radius = integer(props, "radius", radius, 16, 256);
+        radius = nearestRadius(integer(props, "radius", radius, 16, 256));
         for (int i = 0; i < profiles.length; i++) {
             String name = props.getProperty("profile" + (i + 1) + ".name", profiles[i].name());
             int color = profiles[i].color();
@@ -82,11 +84,22 @@ public final class Settings {
             props.setProperty("profile" + (i + 1) + ".name", profiles[i].name());
             props.setProperty("profile" + (i + 1) + ".color", String.format("#%06X", profiles[i].color()));
         }
-        try (Writer writer = Files.newBufferedWriter(FILE)) {
-            props.store(writer, "Wayworn. Colours are hex, radius is in blocks (16 to 256).");
+        Path temp = FILE.resolveSibling(FILE.getFileName() + ".tmp");
+        try {
+            try (Writer writer = Files.newBufferedWriter(temp)) {
+                props.store(writer, "Wayworn. Colours are hex, radius is in blocks: 32, 64, 96, 128, 192 or 256.");
+            }
+            Files.move(temp, FILE, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
             LOGGER.warn("Could not write {}", FILE, e);
         }
+    }
+
+    /** Snaps a radius from the file to the closest choice the settings screen offers. */
+    static int nearestRadius(int value) {
+        int best = RADII.get(0);
+        for (int r : RADII) if (Math.abs(r - value) < Math.abs(best - value)) best = r;
+        return best;
     }
 
     private static boolean bool(Properties props, String key, boolean fallback) {
