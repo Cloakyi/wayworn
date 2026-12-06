@@ -8,7 +8,7 @@
   "contact": {
     "homepage": "https://cloaki.de"
   },
-  "license": "LicenseRef-All-Rights-Reserved",
+  "license": "LicenseRef-Wayworn",
   "icon": "assets/wayworn/icon.png",
   "environment": "client",
   "entrypoints": {

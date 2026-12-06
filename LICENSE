@@ -1,4 +1,64 @@
-Copyright (c) 2026 Cloaki (https://cloaki.de). All rights reserved.
+Wayworn License
+Version 1.0, 6 December 2026
 
-The license for Wayworn has not been chosen yet. Until then, no permission is granted
-to copy, modify or redistribute this software.
+Copyright (c) 2026 Cloaki (https://cloaki.de)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+1. Notices. The above copyright notice, this permission notice and the
+   NOTICE.md file shall be included in all copies or substantial portions of
+   the Software. The copyright and license notices inside the files of the
+   Software shall not be removed or altered. This covers the headers of
+   source and build files and the authors, contact and license fields in
+   fabric.mod.json. You may add your own notices for your own changes.
+
+2. Link to the original. Anyone who publishes or distributes the Software or
+   a work that contains substantial portions of it, as source code or in
+   compiled form, shall show a clearly visible link to the original
+   repository, https://github.com/Cloakyi/wayworn, everywhere it is offered,
+   such as the README, the project page, the mod page and the download page.
+
+3. Commercial use. Before the Software or a work that contains substantial
+   portions of it is used commercially for the first time, the person or
+   organisation using it shall send an email to info@cloaki.de stating:
+   a) how and where the Software is used commercially;
+   b) every platform on which the Software or that work has been uploaded or
+      published, whether or not it is used commercially on that platform;
+   c) an email address at which the person or organisation can be reached.
+   "Commercial use" means any use that directly or indirectly earns money or
+   another commercial advantage. This includes selling the Software or access
+   to it, paid downloads, subscriptions, early access, paywalls, advertising,
+   creator reward or monetisation programmes, paid modpacks and use within a
+   business. Use that earns nothing is not commercial use.
+
+4. Reachable by email. Anyone who publishes a copy of the Software or a work
+   that contains substantial portions of it, as source code or in compiled
+   form, shall be reachable by email for as long as that copy or work is
+   publicly available:
+   a) On a trusted platform, the account that publishes it shall have a
+      working email address stored with the platform. A "trusted platform"
+      is one that requires an email address for every account and actively
+      works against ban evasion, such as GitHub, GitLab, Codeberg, Modrinth
+      and CurseForge.
+   b) Anywhere else, including an own website, a working email address shall
+      be stated in the README or on the download page, next to the copy.
+   c) The email address shall stay reachable for as long as the copy or work
+      is publicly available. It shall not reject, block or filter emails from
+      other domains, in particular from cloaki.de.
+   d) Emails about the Software sent from an address at cloaki.de shall be
+      answered within three months of receipt.
+
+The permission granted above applies only as long as these conditions are met.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

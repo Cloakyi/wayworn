@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: LicenseRef-Wayworn
+// Copyright (c) 2026 Cloaki (https://cloaki.de). See LICENSE and NOTICE.md.
+
 plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
 	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
@@ -92,7 +95,7 @@ java {
 }
 
 jar {
-	from("LICENSE")
+	from("LICENSE", "NOTICE.md")
 }
 
 // Shader test: ./gradlew runClientGameTest -Pwith_iris -Pshader_pack=<path to a shader pack zip> --no-configuration-cache
