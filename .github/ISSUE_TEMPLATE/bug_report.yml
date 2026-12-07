@@ -1,0 +1,93 @@
+name: Bug report
+description: Something doesn't work as expected
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please check the [Troubleshooting](https://github.com/Cloakyi/wayworn/wiki/Troubleshooting) page and the [existing issues](https://github.com/Cloakyi/wayworn/issues) first.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the problem as clearly as possible.
+      placeholder: My marks disappear when ...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Walk around in a world
+        2. Press G
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: input
+    id: mod-version
+    attributes:
+      label: Wayworn version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: mc-version
+    attributes:
+      label: Minecraft version
+      placeholder: "26.3"
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - Singleplayer
+        - Multiplayer
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: iris-version
+    attributes:
+      label: Iris and Sodium versions
+      description: Leave empty if you don't use them.
+      placeholder: "Iris 1.11.4, Sodium 0.9.2"
+  - type: input
+    id: shader
+    attributes:
+      label: Shader pack and version
+      description: Leave empty if you don't use one.
+      placeholder: "Complementary Reimagined r5.0"
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods
+      description: List your other mods, or at least the ones that change rendering.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log file
+      description: Upload `logs/latest.log` or paste a link to it (e.g. on mclo.gs).
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or video
+      description: Drag files into this field.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I am using the latest version of Wayworn.
+          required: true
+        - label: I searched the existing issues and didn't find a duplicate.
+          required: true
