@@ -70,6 +70,8 @@ public class WaywornClientGameTest implements FabricClientGameTest {
             context.waitTicks(10);
             Settings.glowing = false;
             Settings.profile = 0;
+            // Screenshots for the mod pages: no hotbar, health or hand, like after pressing F1.
+            context.getInput().pressKey(options -> options.keyToggleGui);
             context.waitTicks(2);
             context.takeScreenshot("wayworn-earth");
             Settings.profile = 1;
@@ -88,6 +90,7 @@ public class WaywornClientGameTest implements FabricClientGameTest {
             Settings.glowing = false;
             Settings.profile = 0;
 
+            context.getInput().pressKey(options -> options.keyToggleGui);
             context.setScreen(() -> new dev.cloakiy.wayworn.WaywornScreen(null));
             context.waitTick();
             context.takeScreenshot("wayworn-settings");
