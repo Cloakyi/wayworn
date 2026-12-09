@@ -5,7 +5,9 @@ package dev.cloakiy.wayworn;
 
 import dev.cloakiy.wayworn.compat.Screens;
 import java.util.List;
+import java.util.function.IntConsumer;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.StringWidget;
@@ -25,6 +27,8 @@ public class WaywornScreen extends Screen {
 
     private final @Nullable Screen parent;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
+    private @Nullable PercentSlider glowStrength;
+    private @Nullable PercentSlider glowColour;
 
     public WaywornScreen(@Nullable Screen parent) {
         super(Component.translatable("wayworn.settings.title"));
@@ -39,7 +43,10 @@ public class WaywornScreen extends Screen {
 
         rows.addChild(heading("wayworn.settings.section.look"), 2);
         rows.addChild(toggle("visible", Settings.visible, value -> Settings.visible = value));
-        rows.addChild(toggle("glowing", Settings.glowing, value -> Settings.glowing = value));
+        rows.addChild(toggle("glowing", Settings.glowing, value -> {
+            Settings.glowing = value;
+            updateGlowSliders();
+        }));
         rows.addChild(CycleButton.<Integer>builder(i -> Component.literal(Settings.profiles[i].name()), Settings.profile)
                 .withValues(List.of(0, 1, 2))
                 .withTooltip(value -> Tooltip.create(Component.translatable("wayworn.settings.profile.tooltip")))
@@ -55,6 +62,12 @@ public class WaywornScreen extends Screen {
                     Settings.radius = value;
                     Settings.save();
                 }));
+
+        glowStrength = rows.addChild(new PercentSlider("glow_strength", Settings.glowStrength, 10, 300,
+                value -> Settings.glowStrength = value));
+        glowColour = rows.addChild(new PercentSlider("glow_colour", Settings.glowColour, 0, 100,
+                value -> Settings.glowColour = value));
+        updateGlowSliders();
 
         rows.addChild(heading("wayworn.settings.section.memory"), 2, grid.newCellSettings().paddingTop(6));
         rows.addChild(toggle("recording", Settings.recording, value -> Settings.recording = value));
@@ -78,6 +91,12 @@ public class WaywornScreen extends Screen {
         repositionElements();
     }
 
+    /** The glow sliders only do something in glow mode, so they are greyed out without it. */
+    private void updateGlowSliders() {
+        if (glowStrength != null) glowStrength.active = Settings.glowing;
+        if (glowColour != null) glowColour.active = Settings.glowing;
+    }
+
     private void confirmForget() {
         Screens.open(minecraft, new ConfirmScreen(confirmed -> {
             if (confirmed) Wayworn.forgetHere();
@@ -96,6 +115,46 @@ public class WaywornScreen extends Screen {
 
     private StringWidget heading(String key) {
         return new StringWidget(FULL, 9, Component.translatable(key).withStyle(ChatFormatting.GRAY), font);
+    }
+
+    /** Slider for a whole percent value in steps of 5, saved when the screen closes. */
+    private static final class PercentSlider extends AbstractSliderButton {
+        private final String key;
+        private final int min;
+        private final int max;
+        private final IntConsumer setter;
+
+        PercentSlider(String key, int current, int min, int max, IntConsumer setter) {
+            super(0, 0, COLUMN, 20, Component.empty(), (double) (Math.clamp(current, min, max) - min) / (max - min));
+            this.key = key;
+            this.min = min;
+            this.max = max;
+            this.setter = setter;
+            setTooltip(Tooltip.create(Component.translatable("wayworn.settings." + key + ".tooltip")));
+            updateMessage();
+        }
+
+        private int percent() {
+            int raw = (int) Math.round(min + value * (max - min));
+            return Math.clamp(Math.round(raw / 5f) * 5, min, max);
+        }
+
+        @Override
+        protected void updateMessage() {
+            setMessage(Component.translatable("wayworn.settings.percent",
+                    Component.translatable("wayworn.settings." + key), percent()));
+        }
+
+        @Override
+        protected void applyValue() {
+            setter.accept(percent());
+        }
+    }
+
+    @Override
+    public void removed() {
+        // Sliders change the settings on every step, so they are written once here.
+        Settings.save();
     }
 
     @Override

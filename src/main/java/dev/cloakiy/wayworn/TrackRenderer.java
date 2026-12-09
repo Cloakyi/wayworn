@@ -50,40 +50,68 @@ public final class TrackRenderer {
         int color = Settings.currentProfile().color();
         RenderType type = glowing ? RenderTypes.eyes(TEXTURE) : RenderTypes.entityTranslucent(TEXTURE);
         int radius = Settings.radius;
+        int glowStrength = Settings.glowStrength;
+        int glowColour = Settings.glowColour;
 
         collector.submitCustomGeometry(poseStack, type, (pose, consumer) -> {
             Matrix4f matrix = pose.pose();
             Vector3f normal = pose.transformNormal(0, 1, 0, new Vector3f());
             Vector3f corner = new Vector3f();
             BlockPos.MutableBlockPos above = new BlockPos.MutableBlockPos();
-            int cx = (int) Math.floor(camera.x) >> 4;
-            int cz = (int) Math.floor(camera.z) >> 4;
-            int chunkRadius = (radius >> 4) + 1;
-            double radiusSq = (double) radius * radius;
-            for (int x = cx - chunkRadius; x <= cx + chunkRadius; x++) {
-                for (int z = cz - chunkRadius; z <= cz + chunkRadius; z++) {
-                    Long2ObjectOpenHashMap<TrackStore.Track> chunk = store.chunk(x, z);
-                    if (chunk == null) continue;
-                    // Skip whole chunks whose nearest edge is already out of range.
-                    double ex = Math.max(Math.max(x * 16 - camera.x, camera.x - (x * 16 + 16)), 0);
-                    double ez = Math.max(Math.max(z * 16 - camera.z, camera.z - (z * 16 + 16)), 0);
-                    if (ex * ex + ez * ez > radiusSq) continue;
-                    for (Long2ObjectMap.Entry<TrackStore.Track> entry : chunk.long2ObjectEntrySet()) {
-                        long packed = entry.getLongKey();
-                        int bx = BlockPos.getX(packed), by = BlockPos.getY(packed), bz = BlockPos.getZ(packed);
-                        double px = bx + 0.5 - camera.x, py = by + 0.5 - camera.y, pz = bz + 0.5 - camera.z;
-                        if (px * px + py * py + pz * pz > radiusSq) continue;
-                        // The block was broken or replaced since: nothing to stand on, nothing to draw.
-                        if (level.getBlockState(above.set(bx, by, bz)).isAir()) continue;
-                        TrackStore.Track track = entry.getValue();
-                        int light = glowing ? Platform.FULL_BRIGHT : lightAbove(level, above.set(bx, by + 1, bz));
+            forEachVisible(store, level, camera, radius, (track, bx, by, bz) -> {
+                int light = glowing ? Platform.FULL_BRIGHT : lightAbove(level, above.set(bx, by + 1, bz));
+                quad(consumer, matrix, normal, corner, track,
+                        (float) (bx - camera.x), (float) (by - camera.y), (float) (bz - camera.z), LIFT,
+                        argb(color, track.visits, glowing, glowStrength, glowColour), light);
+            });
+        });
+
+        // Above 100 % the glow also adds light, the way vanilla draws a charged creeper's aura:
+        // the colour is added to what is already on screen, so the marks stand out by day too.
+        if (glowing && glowStrength > 100) {
+            collector.submitCustomGeometry(poseStack, RenderTypes.energySwirl(TEXTURE, 0, 0), (pose, consumer) -> {
+                Matrix4f matrix = pose.pose();
+                Vector3f normal = pose.transformNormal(0, 1, 0, new Vector3f());
+                Vector3f corner = new Vector3f();
+                forEachVisible(store, level, camera, radius, (track, bx, by, bz) ->
+                        // Just under the coloured print, so the two never hide each other.
                         quad(consumer, matrix, normal, corner, track,
-                                (float) (bx - camera.x), (float) (by - camera.y), (float) (bz - camera.z),
-                                argb(color, track.visits, glowing), light);
-                    }
+                                (float) (bx - camera.x), (float) (by - camera.y), (float) (bz - camera.z), LIFT / 2,
+                                addedLight(color, track.visits, glowStrength, glowColour), Platform.FULL_BRIGHT));
+            });
+        }
+    }
+
+    private interface MarkVisitor {
+        void visit(TrackStore.Track track, int bx, int by, int bz);
+    }
+
+    /** Calls the visitor for every mark within the radius whose block is still there. */
+    private static void forEachVisible(TrackStore store, ClientLevel level, Vec3 camera, int radius, MarkVisitor visitor) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int cx = (int) Math.floor(camera.x) >> 4;
+        int cz = (int) Math.floor(camera.z) >> 4;
+        int chunkRadius = (radius >> 4) + 1;
+        double radiusSq = (double) radius * radius;
+        for (int x = cx - chunkRadius; x <= cx + chunkRadius; x++) {
+            for (int z = cz - chunkRadius; z <= cz + chunkRadius; z++) {
+                Long2ObjectOpenHashMap<TrackStore.Track> chunk = store.chunk(x, z);
+                if (chunk == null) continue;
+                // Skip whole chunks whose nearest edge is already out of range.
+                double ex = Math.max(Math.max(x * 16 - camera.x, camera.x - (x * 16 + 16)), 0);
+                double ez = Math.max(Math.max(z * 16 - camera.z, camera.z - (z * 16 + 16)), 0);
+                if (ex * ex + ez * ez > radiusSq) continue;
+                for (Long2ObjectMap.Entry<TrackStore.Track> entry : chunk.long2ObjectEntrySet()) {
+                    long packed = entry.getLongKey();
+                    int bx = BlockPos.getX(packed), by = BlockPos.getY(packed), bz = BlockPos.getZ(packed);
+                    double px = bx + 0.5 - camera.x, py = by + 0.5 - camera.y, pz = bz + 0.5 - camera.z;
+                    if (px * px + py * py + pz * pz > radiusSq) continue;
+                    // The block was broken or replaced since: nothing to stand on, nothing to draw.
+                    if (level.getBlockState(pos.set(bx, by, bz)).isAir()) continue;
+                    visitor.visit(entry.getValue(), bx, by, bz);
                 }
             }
-        });
+        }
     }
 
     private static int lightAbove(ClientLevel level, BlockPos pos) {
@@ -92,30 +120,52 @@ public final class TrackRenderer {
 
     /**
      * Colour with strength from the visits. One visit is a faint print, {@link #FULL_VISITS} and
-     * more a solid one. In glowing mode the eyes type adds light instead of blending, so the
-     * strength goes into the brightness of the colour.
+     * more a solid one. In glowing mode the player's glow strength scales this further, and the
+     * colour moves toward white by the part the player did not keep (glow colour).
+     *
+     * @param glowStrength 10 to 300 percent, see {@link Settings#glowStrength}; above 100 the
+     *                     print itself stays at full strength and {@link #addedLight} does the rest
+     * @param glowColour 0 to 100 percent of the profile colour, see {@link Settings#glowColour}
      */
-    static int argb(int rgb, int visits, boolean glowing) {
+    static int argb(int rgb, int visits, boolean glowing, int glowStrength, int glowColour) {
         float strength = 0.4f + 0.6f * Math.min(visits, FULL_VISITS) / FULL_VISITS;
         if (glowing) {
-            // A quarter of the way to white, so even dark colours read as light.
-            int r = lighten((rgb >> 16) & 0xFF), g = lighten((rgb >> 8) & 0xFF), b = lighten(rgb & 0xFF);
-            return Math.round(strength * 255) << 24 | r << 16 | g << 8 | b;
+            int keep = Math.clamp(glowColour, 0, 100);
+            int r = towardWhite((rgb >> 16) & 0xFF, keep), g = towardWhite((rgb >> 8) & 0xFF, keep), b = towardWhite(rgb & 0xFF, keep);
+            float glow = strength * Math.clamp(glowStrength, 10, 100) / 100f;
+            return Math.round(glow * 255) << 24 | r << 16 | g << 8 | b;
         }
         return Math.round(strength * 230) << 24 | (rgb & 0xFFFFFF);
     }
 
-    private static int lighten(int channel) {
-        return channel + (255 - channel) / 4;
+    /** Keeps {@code keep} percent of the channel and fills the rest up toward white. */
+    private static int towardWhite(int channel, int keep) {
+        return channel + (255 - channel) * (100 - keep) / 100;
+    }
+
+    /**
+     * Colour of the light layer above 100 % glow strength. It is added to the screen, so black adds
+     * nothing and the colour of the glow adds up to twice its own brightness at 300 %.
+     */
+    static int addedLight(int rgb, int visits, int glowStrength, int glowColour) {
+        float strength = 0.4f + 0.6f * Math.min(visits, FULL_VISITS) / FULL_VISITS;
+        float boost = strength * (Math.clamp(glowStrength, 100, 300) - 100) / 100f;
+        int keep = Math.clamp(glowColour, 0, 100);
+        int r = towardWhite((rgb >> 16) & 0xFF, keep), g = towardWhite((rgb >> 8) & 0xFF, keep), b = towardWhite(rgb & 0xFF, keep);
+        return 0xFF000000 | added(r, boost) << 16 | added(g, boost) << 8 | added(b, boost);
+    }
+
+    private static int added(int channel, float boost) {
+        return Math.min(255, Math.round(channel * boost));
     }
 
     private static void quad(VertexConsumer consumer, Matrix4f matrix, Vector3f normal, Vector3f corner,
-                             TrackStore.Track track, float bx, float by, float bz, int color, int light) {
+                             TrackStore.Track track, float bx, float by, float bz, float lift, int color, int light) {
         float half = SIZE / 2;
         // Centred on the last foot position, kept inside the block, lined up with the block grid.
         float x = bx + Math.clamp(track.x, half, 1 - half);
         float z = bz + Math.clamp(track.z, half, 1 - half);
-        float y = by + track.top + LIFT;
+        float y = by + track.top + lift;
         // Counter-clockwise seen from above, so the face points up.
         vertex(consumer, matrix, normal, corner, x - half, y, z - half, 0, 0, color, light);
         vertex(consumer, matrix, normal, corner, x - half, y, z + half, 0, 1, color, light);

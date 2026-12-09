@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.0] - 2026-12-07
+
+- New: **Glow strength** (10 to 300 %) sets how strongly the marks shine in glow mode. Over 100 % they add light to the ground, so they are easy to see by day too.
+- New: **Glow colour** (0 to 100 %) sets how much of the profile colour the glow keeps; less turns it toward white light. 75 % looks like 1.0.0.
+- Both are in the settings screen and in `config/wayworn.properties` (`glow.strength`, `glow.colour`).
+
 ## [1.0.0] - 2026-12-07
 
 First release.

@@ -36,5 +36,10 @@
   "key.wayworn.profile.3": "Colour profile 3",
   "wayworn.settings.section.keys": "Keys",
   "wayworn.settings.keybinds": "Change keys...",
-  "wayworn.settings.keybinds.tooltip": "Pick your own keys for every Wayworn action, also one key per colour profile."
+  "wayworn.settings.keybinds.tooltip": "Pick your own keys for every Wayworn action, also one key per colour profile.",
+  "wayworn.settings.percent": "%s: %s%%",
+  "wayworn.settings.glow_strength": "Glow strength",
+  "wayworn.settings.glow_strength.tooltip": "How strongly the footprints shine in glow mode. Low values are a faint shimmer, over 100 % they add light and stand out by day too.",
+  "wayworn.settings.glow_colour": "Glow colour",
+  "wayworn.settings.glow_colour.tooltip": "How much of the profile colour the glow keeps. Less turns it toward white light."
 }

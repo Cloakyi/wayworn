@@ -34,6 +34,8 @@ It is a memory for your ways, not decoration. The marks do not fade. They are sa
 | Busy paths get stronger | One pass leaves a faint mark, about ten passes a solid one |
 | Colour profiles | Earth, Ice and Ember out of the box, colours can be changed in `config/wayworn.properties` |
 | Glow mode | Marks light up in the dark, and with shader packs they glow like a torch |
+| Glow strength | 10 to 300 %. Above 100 % the marks add light to the ground, so they are easy to see by day too |
+| Glow colour | How much of the profile colour the glow keeps. Less turns it toward white light |
 | Hide them | One key hides the marks. Recording goes on while they are hidden |
 | Pause recording | Keep the old marks and add no new ones |
 | Forget a place | Deletes all marks of the current world and dimension |
@@ -71,7 +73,7 @@ Every key can be changed under *Options › Controls › Key Binds › Wayworn*,
 ## <img src="https://cdn.modrinth.com/data/cached_images/9d0bf07626db022a6789547fbc2b9f52b9dfb055.png" width="24" alt="Pixel chest icon"> Installation
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version
-2. Download the Wayworn file for that version. The version is in the file name, for example `wayworn-1.0.0+26.3.jar`
+2. Download the Wayworn file for that version. The version is in the file name, for example `wayworn-1.1.0+26.3.jar`
 3. Put [Fabric API](https://modrinth.com/mod/fabric-api) and Wayworn into your `mods` folder
 4. Start the game and walk around
 
@@ -92,7 +94,7 @@ Fabric, client side only. Needs Fabric API. Mod Menu is optional.
 
 Wayworn counts your walking distance. Every 0.75 blocks one foot touches the ground, left and right in turn, and the block under that foot gets a mark. A block keeps one mark, the last step wins, and it counts how often you were there. A new visit counts when the last step on that block is more than 3 seconds old, so one walk over a block is one visit. At 10 visits a mark has full strength.
 
-The marks are drawn as flat squares on top of the blocks, 0.3 blocks wide. In normal mode they use the world's light and darken the ground. In glow mode they are drawn the way vanilla draws spider eyes, which shader packs treat as a light source.
+The marks are drawn as flat squares on top of the blocks, 0.3 blocks wide. In normal mode they use the world's light and darken the ground. In glow mode they are drawn the way vanilla draws spider eyes, which shader packs treat as a light source. Above 100 % glow strength a second, added layer is drawn under each mark the way vanilla draws a charged creeper's aura: its colour is added to what is already on screen, so the mark gets brighter than the ground under it.
 
 | File | Purpose |
 |---|---|

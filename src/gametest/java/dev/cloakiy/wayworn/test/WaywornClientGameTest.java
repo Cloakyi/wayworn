@@ -80,9 +80,30 @@ public class WaywornClientGameTest implements FabricClientGameTest {
             Settings.glowing = true;
             context.waitTicks(2);
             context.takeScreenshot("wayworn-ice-glow");
+            // Over 100 % the marks add light, so they stand out by day.
+            Settings.glowStrength = 200;
+            context.waitTicks(2);
+            context.takeScreenshot("wayworn-glow-day-200");
+            Settings.glowStrength = 300;
+            context.waitTicks(2);
+            context.takeScreenshot("wayworn-glow-day-300");
+            Settings.glowStrength = 100;
             world.getServer().runCommand("time set midnight");
             context.waitTicks(5);
             context.takeScreenshot("wayworn-ice-glow-night");
+            // Glow strength and glow colour: a faint shimmer, then full white light.
+            Settings.glowStrength = 30;
+            context.waitTicks(2);
+            context.takeScreenshot("wayworn-glow-faint");
+            Settings.glowStrength = 100;
+            Settings.glowColour = 0;
+            context.waitTicks(2);
+            context.takeScreenshot("wayworn-glow-white");
+            Settings.glowColour = 75;
+            Settings.glowStrength = 300;
+            context.waitTicks(2);
+            context.takeScreenshot("wayworn-glow-night-300");
+            Settings.glowStrength = 100;
             Settings.visible = false;
             context.waitTicks(2);
             context.takeScreenshot("wayworn-hidden");
@@ -94,6 +115,12 @@ public class WaywornClientGameTest implements FabricClientGameTest {
             context.setScreen(() -> new dev.cloakiy.wayworn.WaywornScreen(null));
             context.waitTick();
             context.takeScreenshot("wayworn-settings");
+            // With glow on, the two glow sliders are active.
+            Settings.glowing = true;
+            context.setScreen(() -> new dev.cloakiy.wayworn.WaywornScreen(null));
+            context.waitTick();
+            context.takeScreenshot("wayworn-settings-glow");
+            Settings.glowing = false;
             context.setScreen(() -> new dev.cloakiy.wayworn.WaywornKeyBindsScreen(null,
                     net.minecraft.client.Minecraft.getInstance().options));
             context.waitTick();

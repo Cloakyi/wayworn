@@ -37,6 +37,17 @@ public final class Settings {
     public static volatile boolean recording = true;
     public static volatile int profile = 0;
     public static volatile int radius = 64;
+    /**
+     * How strongly glowing prints shine, in percent (10 to 300). Up to 100 it scales how much the
+     * glow covers the ground, so low values are a faint shimmer. Above 100 the prints also add
+     * light to the ground below, so they stand out by day as well.
+     */
+    public static volatile int glowStrength = 100;
+    /**
+     * How much of the profile colour the glow keeps, in percent (0 to 100). The rest goes
+     * toward white, the way a bright light looks pale. 75 is the look of version 1.0.0.
+     */
+    public static volatile int glowColour = 75;
     public static final Profile[] profiles = DEFAULT_PROFILES.clone();
     /** Radius choices in blocks. 64 is the default, 128 and more for large cave systems. */
     public static final java.util.List<Integer> RADII = java.util.List.of(32, 64, 96, 128, 192, 256);
@@ -61,6 +72,8 @@ public final class Settings {
         recording = bool(props, "recording", recording);
         profile = integer(props, "profile", profile, 0, profiles.length - 1);
         radius = nearestRadius(integer(props, "radius", radius, 16, 256));
+        glowStrength = integer(props, "glow.strength", glowStrength, 10, 300);
+        glowColour = integer(props, "glow.colour", glowColour, 0, 100);
         for (int i = 0; i < profiles.length; i++) {
             String name = props.getProperty("profile" + (i + 1) + ".name", profiles[i].name());
             int color = profiles[i].color();
@@ -83,6 +96,8 @@ public final class Settings {
         props.setProperty("recording", Boolean.toString(recording));
         props.setProperty("profile", Integer.toString(profile));
         props.setProperty("radius", Integer.toString(radius));
+        props.setProperty("glow.strength", Integer.toString(glowStrength));
+        props.setProperty("glow.colour", Integer.toString(glowColour));
         for (int i = 0; i < profiles.length; i++) {
             props.setProperty("profile" + (i + 1) + ".name", profiles[i].name());
             props.setProperty("profile" + (i + 1) + ".color", String.format("#%06X", profiles[i].color()));
@@ -90,7 +105,8 @@ public final class Settings {
         Path temp = FILE.resolveSibling(FILE.getFileName() + ".tmp");
         try {
             try (Writer writer = Files.newBufferedWriter(temp)) {
-                props.store(writer, "Wayworn. Colours are hex, radius is in blocks: 32, 64, 96, 128, 192 or 256.");
+                props.store(writer, "Wayworn. Colours are hex, radius is in blocks: 32, 64, 96, 128, 192 or 256."
+                        + " glow.strength is 10 to 300 percent, glow.colour 0 (white) to 100 (pure colour).");
             }
             Files.move(temp, FILE, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {

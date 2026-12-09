@@ -36,5 +36,10 @@
   "key.wayworn.profile.3": "Farbprofil 3",
   "wayworn.settings.section.keys": "Tasten",
   "wayworn.settings.keybinds": "Tasten ändern...",
-  "wayworn.settings.keybinds.tooltip": "Eigene Tasten für jede Wayworn-Aktion festlegen, auch eine Taste pro Farbprofil."
+  "wayworn.settings.keybinds.tooltip": "Eigene Tasten für jede Wayworn-Aktion festlegen, auch eine Taste pro Farbprofil.",
+  "wayworn.settings.percent": "%s: %s%%",
+  "wayworn.settings.glow_strength": "Leuchtstärke",
+  "wayworn.settings.glow_strength.tooltip": "Wie stark die Fußspuren im Leuchtmodus strahlen. Wenig ist ein leichter Schimmer, über 100 % geben sie zusätzlich Licht ab und sind auch am Tag gut zu sehen.",
+  "wayworn.settings.glow_colour": "Leuchtfarbe",
+  "wayworn.settings.glow_colour.tooltip": "Wie viel von der Profilfarbe das Leuchten behält. Weniger macht es zu weißem Licht."
 }
